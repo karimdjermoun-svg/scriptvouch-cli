@@ -1,0 +1,40 @@
+{
+  "name": "scriptvouch-cli",
+  "version": "0.1.0",
+  "description": "Zero-dependency CLI & GitHub Action for PCI DSS 4.0.1 (Req 6.4.3 & 11.6.1) payment-page script, CSP, and HTTP header integrity checks.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "scriptvouch-cli": "./bin/scriptvouch.mjs",
+    "scriptvouch": "./bin/scriptvouch.mjs"
+  },
+  "files": [
+    "bin/scriptvouch.mjs",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "pci-dss",
+    "pci-6-4-3",
+    "pci-11-6-1",
+    "csp",
+    "sri",
+    "magecart",
+    "security",
+    "github-action",
+    "cli",
+    "scriptvouch"
+  ],
+  "homepage": "https://scriptvouch.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karimdjermoun-svg/scriptvouch-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/karimdjermoun-svg/scriptvouch-cli/issues"
+  }
+}

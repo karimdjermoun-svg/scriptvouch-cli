@@ -1,0 +1,49 @@
+name: "ScriptVouch PCI 6.4.3 & 11.6.1 Checkout Gate"
+description: "Run zero-JS-injection PCI DSS 4.0.1 client-side script, CSP, and HTTP header integrity checks on checkout PRs."
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  url:
+    description: "Payment or checkout URL to audit (e.g. https://staging.yourstore.com/checkout)"
+    required: true
+  min-score:
+    description: "Minimum ScriptVouch readiness score (0-100) required to pass"
+    required: false
+    default: "80"
+  fail-on-unverified:
+    description: "Fail CI if any third-party script lacks SRI or uses a dynamic loader (true/false)"
+    required: false
+    default: "false"
+outputs:
+  score:
+    description: "Numeric PCI 6.4.3/11.6.1 readiness score (0-100)"
+    value: ${{ steps.scan.outputs.score }}
+  grade:
+    description: "Letter grade (A-F)"
+    value: ${{ steps.scan.outputs.grade }}
+  report-url:
+    description: "Shareable ScriptVouch report URL"
+    value: ${{ steps.scan.outputs.report_url }}
+runs:
+  using: "composite"
+  steps:
+    - name: Run ScriptVouch CLI
+      id: scan
+      shell: bash
+      run: |
+        set -euo pipefail
+        ARGS=("--url" "${{ inputs.url }}" "--min-score" "${{ inputs.min-score }}" "--json")
+        if [ "${{ inputs.fail-on-unverified }}" = "true" ]; then
+          ARGS+=("--fail-on-unverified")
+        fi
+        OUT=$(node "${{ github.action_path }}/bin/scriptvouch.mjs" "${ARGS[@]}") || RC=$?
+        RC=${RC:-0}
+        echo "$OUT"
+        SCORE=$(node -e 'const d=JSON.parse(process.argv[1]); console.log(d.score ?? 0)' "$OUT")
+        GRADE=$(node -e 'const d=JSON.parse(process.argv[1]); console.log(d.grade ?? "F")' "$OUT")
+        RURL=$(node -e 'const d=JSON.parse(process.argv[1]); console.log(d.reportUrl ?? "")' "$OUT")
+        echo "score=$SCORE" >> "$GITHUB_OUTPUT"
+        echo "grade=$GRADE" >> "$GITHUB_OUTPUT"
+        echo "report_url=$RURL" >> "$GITHUB_OUTPUT"
+        exit "$RC"
